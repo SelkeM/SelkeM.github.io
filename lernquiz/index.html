@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Safety und Security Lernquiz</title>
+<meta name="claude:search" content="Interaktives Multiple-Choice-Lernquiz zur Klausur Safety und Security im Einsatz, mit gespeichertem Lernstand und Wiedervorlage schwacher Fragen. Man wählt Themen wie GPS, GAMS, Gefahrengruppen, Gefahrnummern, Risikogruppen und Strahlenschutz, beantwortet Fragen und bekommt sofort Erklärungen. Gestaltet wie eine orange Gefahrgut-Warntafel, die den Punktestand zeigt. Ähnlich einer Karteikarten- oder Prüfungstrainer-App.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lernquiz">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* VOICE: ruhig, aufgeräumt, wie eine iPhone-App
+   IDEA: iOS-Einstellungen und Lernkarten: gruppierte Listen, Segmentsteuerung, großer Titel
+   PICTURE: die Fragekarte mit Antwortliste wie eine iOS-Auswahlliste, Prüfen-Knopf unten
+   (immer hell, kein Dunkelmodus)
+   COLOUR and TYPE: Systemgrau, Weiß, Systemblau, Grün/Rot für Feedback; Systemschrift (SF Pro)
+   LAYOUT: Navigationsleiste mit Punktestand, großer Titel, Kacheln, Einstellungen, Karte */
+:root{color-scheme:light;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);--ink:light-dark(#000,#fff);--mute:light-dark(#3c3c4399,#ebebf599);--line:light-dark(#3c3c434a,#54545899);--fill:light-dark(#7676801f,#7676803d);--blue:light-dark(#007aff,#0a84ff);--ok:light-dark(#34c759,#30d158);--bad:light-dark(#ff3b30,#ff453a);--or:light-dark(#ff9500,#ff9f0a);--okb:light-dark(#34c7591f,#30d15829);--badb:light-dark(#ff3b301a,#ff453a29);--navbg:light-dark(#f9f9f9cc,#1d1d1fcc)}
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip;letter-spacing:-.01em}
+button{font:inherit;color:inherit}
+.nav{position:sticky;top:0;z-index:5;background:var(--navbg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.navrow{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.navrow strong{font-weight:600;font-size:17px}
+.score{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}.score b{color:var(--ok);font-weight:600}
+#pAll small{display:none}
+.prog{max-width:720px;margin:8px auto 0;height:4px;background:var(--fill);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:18px 0 4px;text-wrap:balance}
+.sub{margin:0 0 18px;color:var(--mute);font-size:15px}
+.stand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.kp{background:var(--card);border-radius:12px;padding:10px 12px}
+.kp b{display:block;font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kp span{font-size:13px;color:var(--mute)}
+.kp:nth-child(2) b{color:var(--bad)}.kp:nth-child(3) b{color:var(--or)}.kp:nth-child(4) b{color:var(--ok)}
+.set{background:var(--card);border-radius:12px;margin-bottom:16px}
+.set>summary{list-style:none;display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:48px;padding:0 16px;cursor:pointer;font-weight:500}
+.set>summary::-webkit-details-marker{display:none}
+.set>summary::after{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.set[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.set>summary span{color:var(--mute);font-weight:400;font-size:15px;margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setin{padding:4px 16px 16px;border-top:.5px solid var(--line)}
+.lab{display:block;font-size:13px;color:var(--mute);text-transform:none;margin:14px 0 6px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:var(--fill);border-radius:9px;padding:2px}
+.seg .chip{border:0;background:transparent;border-radius:7px;min-height:34px;padding:4px 6px;font-size:13px;font-weight:500;cursor:pointer;line-height:1.2}
+.seg .chip[aria-pressed=true]{background:var(--card2);box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a;font-weight:600}
+#modes{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills .chip{border:0;border-radius:999px;min-height:36px;padding:6px 14px;font-size:15px;background:var(--fill);cursor:pointer}
+.pills .chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.res{display:grid;gap:10px;margin:10px 0 0}
+.res div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}
+.res .m{height:6px;background:var(--fill);border-radius:3px;overflow:hidden}.res .m i{display:block;height:100%;background:var(--ok)}
+.res span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute)}
+.link{background:none;border:0;padding:0;color:var(--blue);cursor:pointer;min-height:32px;font-size:13px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{min-height:50px;padding:12px 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.btn:disabled{background:var(--fill);color:var(--mute);cursor:default}
+.btn.ghost{background:var(--fill);color:var(--blue)}
+.tools .btn{min-height:40px;padding:8px 16px;font-size:15px}
+.card{background:var(--card);border-radius:16px;padding:18px 16px 0}
+#cnt{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.tag{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.q{font-size:20px;font-weight:600;line-height:1.3;margin:0 0 10px;letter-spacing:-.015em}
+.need{display:inline-block;margin:0 0 14px;padding:3px 10px;border-radius:999px;background:light-dark(#007aff1a,#0a84ff33);color:var(--blue);font-weight:600;font-size:13px}
+.opts{display:grid;background:var(--bg);border-radius:12px;overflow:hidden}
+.opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;text-align:left;font-size:17px;line-height:1.3;background:transparent;border:0;border-top:.5px solid var(--line);padding:13px 14px;min-height:50px;cursor:pointer}
+.opt:first-child{border-top:0}
+.opt b{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);font-size:0;display:grid;place-items:center}
+.multi .opt b{border-radius:7px}
+.opt[aria-pressed=true] b{background:var(--blue);border-color:var(--blue)}
+.opt[aria-pressed=true] b::after,.opt.ok b::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.opt.ok{background:var(--okb)}.opt.ok b{background:var(--ok);border-color:var(--ok)}
+.opt.bad{background:var(--badb)}.opt.bad b{background:var(--bad);border-color:var(--bad)}
+.opt.bad b::after{content:"×";font-size:18px;color:#fff;line-height:1;font-weight:700}
+.opt:disabled{cursor:default;color:inherit}
+.opt:focus-visible,.btn:focus-visible,.chip:focus-visible,.link:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.exp{margin-top:14px;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:15px}
+.exp p{margin:0}.exp .src{margin-top:6px;font-size:13px;color:var(--mute)}
+.row{position:sticky;bottom:0;margin:14px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-radius:0 0 16px 16px;display:flex;gap:10px;align-items:center}
+.row>span:last-child{flex:1;display:flex}.row .btn{flex:1}
+.row .hint{display:none}
+@media(hover:hover) and (pointer:fine){.row .hint{display:block;flex:0 1 14em}}
+.big{font-size:56px;font-weight:700;line-height:1;margin:6px 0;letter-spacing:-.03em}
+.stage-p{padding-bottom:18px}
+.note{font-size:13px;color:var(--mute);margin:20px 4px 0}
+@media(max-width:430px){#modes{grid-template-columns:repeat(2,minmax(0,1fr))}.stand{gap:6px}.kp{padding:8px 10px}.kp b{font-size:22px}.res div{grid-template-columns:minmax(0,1fr) 3.6em}.res .m{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.prog i,.set>summary::after{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Status">
+ <div class="navrow"><strong>Lernquiz</strong><span class="score" aria-label="Punktestand"><b id="pOk">0</b> richtig von <span id="pAll">0<small></small></span></span></div>
+ <div class="prog"><i id="pg" style="width:0"></i></div>
+</nav>
+<main>
+ <h1>Safety und Security im Einsatz</h1>
+ <p class="sub">Multiple Choice zur Klausur, mit Wiedervorlage schwacher Fragen.</p>
+ <div class="stand" id="stand" aria-label="Lernstand"></div>
+ <details class="set" id="set">
+  <summary>Einstellungen<span id="sum"></span></summary>
+  <div class="setin">
+   <span class="lab">Fragensatz</span><div class="seg" id="srcs" role="group" aria-label="Fragensatz"></div>
+   <span class="lab">Modus</span><div class="seg" id="modes" role="group" aria-label="Modus"></div>
+   <span class="lab">Fragen pro Runde</span><div class="seg" id="sizes" role="group" aria-label="Fragen pro Runde"></div>
+   <span class="lab">Themen</span><div class="pills" id="chips" role="group" aria-label="Themen"></div>
+   <div class="tools"><button class="btn ghost" id="restart" type="button">Neue Runde starten</button></div>
+   <span class="lab">Lernstand je Thema („sitzt“ = 3× in Folge richtig)</span><div class="res" id="topics"></div>
+   <p class="hint"><span id="where"></span> · <button class="link" id="reset" type="button">Lernstand zurücksetzen</button></p>
+  </div>
+ </details>
+ <section class="card" id="stage" aria-live="polite"></section>
+ <p class="note">Quellen: deine Zusammenfassung und die Folien Berlin 2026. Mit „Annahme“ markierte Erklärungen stehen nicht wörtlich in den Unterlagen. Wiedervorlage nach Lernkartei-Prinzip: falsch heißt gleich nochmal, richtig schiebt die Frage auf 10 Minuten, 1, 3, 7 und 14 Tage. Tipp: In Safari über „Teilen“ → „Zum Home-Bildschirm“ wie eine App ablegen.</p>
+</main>
+<script>
+{
+const T={m:"Merkregeln",g:"Gefahrengruppen",k:"Kennzeichnung",s:"Gefahrstoff & Kampfstoff",b:"B-Gefahren",r:"Strahlung",a:"A-Einsatz",c:"Rechnen"};
+/* Die ersten N Optionen sind richtig (N = 6. Feld, Standard 1), werden beim Anzeigen gemischt. */
+const Q=[
+["m","Wofür steht GPS?",["Gefahr – Person – Schutz","Gefahr – Polizei – Sicherung","Gruppe – Pumpe – Schlauch","Gefahrstoff – Personal – Sperrzone"],"Reihenfolge: (1) Gefahr entfernen, (2) Person entfernen, (3) Schutz durch Kleidung.","Z"],
+["m","In welcher Reihenfolge wird nach GPS gehandelt?",["Erst Gefahr entfernen, dann Person entfernen, zuletzt Schutz","Erst Schutz anlegen, dann Gefahr entfernen, dann Person","Erst Person retten, dann Gefahr, dann Schutz","Alle drei gleichzeitig"],"Schutzkleidung ist das letzte Mittel, wenn Gefahr und Person nicht getrennt werden können.","Z"],
+["m","Was bedeutet das „A“ in der GAMS-Regel?",["Absperren (Absichern/Abschirmen)","Alarmieren","Atemschutz anlegen","Ausbreitung feststellen"],"GAMS: Gefahr erkennen, Absperren, Menschenrettung durchführen, Spezialkräfte alarmieren.","Z"],
+["m","Was bedeutet das „S“ in der GAMS-Regel?",["Spezialkräfte alarmieren","Schutzkleidung anlegen","Sicherheitsabstand halten","Stoff identifizieren"],"Z. B. TUIS, ATF, Gefahrgutzug, Dekon-Einheiten, THW, Polizei.","Z"],
+["m","Welcher Begriff gehört NICHT zu den 5 A im Gefahrenschema?",["Alarmierung","Angstreaktion","Atemgifte","Absturz"],"5 A: Angstreaktion, Ausbreitung, Atemgifte, Atomare Gefahren, Absturz.","F"],
+["m","Welcher Begriff gehört NICHT zu den 5 E?",["Entzündung","Explosion","Einsturz","Elektrizität"],"5 E: Erkrankung/Verletzung, Explosion, Einsturz, Elektrizität, Ertrinken (Wassergefahren).","F"],
+["m","Wofür stehen B und C im Schema 5A-1B-1C-5E?",["Biologische und chemische Gefahren","Brand und Chemie","Bergung und CBRN-Messung","Beleuchtung und Containment"],"Je ein B für biologische und ein C für chemische Gefahren.","F"],
+["m","Wie groß ist der Gefahrenbereich in der Regel?",["Ca. 50 m Radius","Ca. 10 m Radius","Ca. 100 m Radius","Ca. 500 m Radius"],"Gefahrenbereich ca. 50 m, Zutritt nur mit Schutzausrüstung, Festlegung durch die Feuerwehr.","F"],
+["m","Wer sperrt den Absperrbereich (~100 m) im Regelfall nach außen ab?",["Die Polizei","Die Feuerwehr","Der Rettungsdienst","Das THW"],"Den Gefahrenbereich legt die Feuerwehr fest, den Absperrbereich sichert nach außen meist die Polizei.","F"],
+["m","Welche Farbe kennzeichnet beim Zonenplan die Dekon-Zone?",["Gelb","Rot","Grün","Blau"],"Rot = Gefahr, Gelb = Dekon, Grün = sicher.","F"],
+["m","Welche Schutzkleidung ist Form 3?",["Gasdichter Chemikalienschutzanzug (Typ 1a-ET/1b-ET)","Feuerschutzkleidung mit Kontaminationsschutzhaube","Infektionsschutzanzug","Flüssigkeitsschutzanzug"],"Form 1: Feuerschutzkleidung + Haube. Form 2: Infektions-, Kontaminations-, Flüssigkeitsschutzanzug. Form 3: gasdichter CSA.","F"],
+["m","Was ist die Mindestausrüstung bei Menschenrettung im Gefahrenbereich?",["Schutzkleidung Form 1 mit Isoliergerät (PA)","Schutzkleidung Form 3","Nur Atemfilter ABEK2-P3","Keine besondere Ausrüstung"],"Bei Menschenrettung darf von der vollständigen Sonderausrüstung abgewichen werden, mindestens Form 1 mit PA.","Z"],
+["m","Wer gibt die HEIKAT-Empfehlungen heraus?",["Das BBK","Das THW","Das Robert-Koch-Institut","Die Innenministerkonferenz"],"HEIKAT = Hinweise und Empfehlungen für den Einsatz im Katastrophenschutz, vom Bundesamt für Bevölkerungsschutz und Katastrophenhilfe.","Z"],
+["m","Was ist ein Ziel der HEIKAT-Empfehlungen?",["Bundeseinheitliche Standards und Interoperabilität","Ersatz der Feuerwehrgesetze der Länder","Regeln für den Gefahrguttransport auf der Straße","Einteilung biologischer Arbeitsstoffe"],"Klare Strukturen, höhere Interoperabilität, bessere Einsatzbereitschaft im Bevölkerungsschutz.","Z"],
+["m","Wo ist das ERG (Emergency Response Guidebook) besonders verbreitet?",["In Nordamerika (USA, Kanada, Mexiko)","Nur in Deutschland","In der EU als Pflichtwerk","In Japan"],"Internationales Nachschlagewerk für Erstmaßnahmen bei Gefahrgutunfällen, vor allem in Nordamerika.","F"],
+["g","Was unterscheidet Gefahrengruppe III von Gefahrengruppe II?",["Zusätzlich ist eine sachkundige Person notwendig","Es ist keine Sonderausrüstung nötig","Es ist keine Dekontamination nötig","Nur Polizei darf den Bereich betreten"],"II: Sonderausrüstung, Überwachung, Dekon. III: zusätzlich Anwesenheit einer sachkundigen Person.","Z"],
+["g","In welcher Gefahrengruppe können Einsatzkräfte ohne Sonderausrüstung tätig werden?",["Gefahrengruppe I","Gefahrengruppe II","Gefahrengruppe III","In keiner"],"Gefahrengruppe I: ohne Sonderausrüstung.","Z"],
+["g","Wofür steht der Buchstabe in „IIB“?",["Biologische Gefahr","Brandgefahr","Bauliche Gefahr","Bewachter Bereich"],"A = atomar, B = biologisch, C = chemisch; die römische Ziffer ist die Gefahrengruppe.","F"],
+["g","Ein Labor mit Risikogruppe 4 (S4): Darf es zur Menschenrettung ohne sachkundige Person betreten werden?",["Nein, in keinem Fall","Ja, mit Form 1 und PA","Ja, wenn die Polizei zustimmt","Ja, wenn Form 3 getragen wird"],"Bereiche der Risikogruppe 4 dürfen ohne sachkundige Person in keinem Fall betreten werden.","Z"],
+["g","Wer ist bei B-Gefahren eine sachkundige Person?",["Beauftragter für die biologische Sicherheit","Der Zugführer der Feuerwehr","Jeder Notarzt","Der Pressesprecher"],"Außerdem Laborleiter, Betriebs- oder Projektleiter.","Z"],
+["k","Was steht auf der Warntafel oben, was unten?",["Oben Gefahrnummer, unten UN-Nummer","Oben UN-Nummer, unten Gefahrnummer","Oben Gefahrklasse, unten Fahrzeugkennzeichen","Oben Hersteller, unten Stoffname"],"Oben die Gefahrnummer (Kemler-Zahl), unten die UN-Stoffnummer.","F"],
+["k","Was bedeutet ein vorangestelltes X in der Gefahrnummer?",["Stoff darf nicht mit Wasser in Berührung kommen","Explosionsgefahr","Stoff ist radioaktiv","Unbekannter Stoff"],"X = reagiert gefährlich mit Wasser.","F"],
+["k","Was bedeutet die Verdopplung einer Ziffer, z. B. 33?",["Zunahme der Gefahr","Zwei verschiedene Stoffe","Keine Zusatzgefahr","Gefahr halbiert sich"],"Verdopplung = verstärkte Gefahr; 33 = leicht entzündbare Flüssigkeit.","F"],
+["k","Was bedeutet eine „0“ an zweiter Stelle, z. B. 30?",["Keine zusätzliche Gefahr","Stoff ist ungefährlich","Stoff ist gasförmig","Stoff ist tiefgekühlt"],"0 heißt: keine weitere Gefahr neben der Hauptgefahr.","F"],
+["k","Wofür steht die Ziffer 6 in einer Gefahrnummer?",["Giftigkeit","Radioaktivität","Ätzwirkung","Entzündbarkeit fester Stoffe"],"2 Gas, 3 entzündbare Flüssigkeit/Gas, 4 entzündbarer Feststoff, 5 oxidierend, 6 giftig, 7 radioaktiv.","F"],
+["k","Wofür steht die Ziffer 5?",["Oxidierende (brandfördernde) Stoffe","Giftige Stoffe","Gase unter Druck","Radioaktive Stoffe"],"5 = oxidierend, brandfördernd.","F"],
+["k","Wie lautet die Gefahrnummer für ansteckungsgefährliche Stoffe (Klasse 6.2)?",["606","336","268","90"],"606 mit z. B. UN 2814 (für Menschen), 2900 (für Tiere), 3291 (klinischer Abfall), 3373 (biologischer Stoff).","Z"],
+["k","UN 3291 mit Gefahrnummer 606 bedeutet:",["Klinischer Abfall","Ansteckungsgefährlich für Tiere","Benzin","Gentechnisch veränderte Mikroorganismen"],"2814 Menschen, 2900 Tiere, 3291 klinischer Abfall, 3373 biologischer Stoff.","Z"],
+["k","Wo steht bei Stückgut-Transporten die UN-Nummer?",["Am Versandstück, die Warntafel am Fahrzeug ist neutral","Oben auf der Warntafel","Nur in den Frachtpapieren","Auf dem Dach des Fahrzeugs"],"Für Stückgut wird die neutrale Warntafel verwendet.","Z"],
+["k","Welcher Stoff hat die UN-Nummer 1203?",["Benzin","Methanol","Allylalkohol","Chlor"],"1203 Benzin, 1230 Methanol, 1098 Allylalkohol (Folienbeispiele).","F"],
+["s","Welche Aussage gilt für Kampfstoffe?",["Nach Chemiewaffenübereinkommen international verboten","Durch die Gefahrstoffverordnung geregelt","Beispiele sind Säuren und Benzin","Sie sind nur umweltgefährlich"],"Kampfstoffe: Kriegsführung/Terror, Ziel töten, verletzen, kampfunfähig machen; z. B. Sarin, VX, Senfgas.","Z"],
+["s","Welches Beispiel ist ein Gefahrstoff, aber kein Kampfstoff?",["Lösungsmittel","Sarin","VX","Senfgas"],"Gefahrstoffe: Lösungsmittel, Säuren, Benzin; geregelt durch die Gefahrstoffverordnung.","Z"],
+["s","Welcher CBRN-Fall war ein Sarin-Anschlag?",["Tokio 1995","Ypern 1915","Tschernobyl 1986","London 2006"],"Ypern: Chlorgas. Tschernobyl: Reaktorunfall. London: Polonium-210 (Litwinenko).","F"],
+["s","Welche Eigenschaft ist typisch für CBRN-Gefahren?",["Viele Gefahren sind unsichtbar (Strahlung, Gase)","Sie sind immer sofort riechbar","Sie eskalieren nie","Sie wirken psychologisch kaum"],"Unsichtbarkeit, starke psychologische Wirkung, rasches Eskalationspotential, spezielle Schutzmaßnahmen.","F"],
+["b","Welche Gruppe gehört NICHT zu den biologischen Agenzien laut Zusammenfassung?",["Prionen-Kampfstoffe als eigene Gruppe","Viren","Bakterien","Pilze"],"Genannt: Viren, Bakterien, Parasiten, Pilze und Sonstige.","Z"],
+["b","Bierhefe und Impfstämme gehören zu welcher Risikogruppe?",["Risikogruppe 1","Risikogruppe 2","Risikogruppe 3","Risikogruppe 4"],"RG 1: Krankheit beim Menschen unwahrscheinlich.","Z"],
+["b","Was ist die Besonderheit der Risikogruppe 3**?",["Schwere Krankheit, aber Infektion über den Luftweg normalerweise nicht","Keine Krankheit beim Menschen","Behandlung normalerweise nicht möglich","Nur für Tiere gefährlich"],"Beispiele HIV, Hepatitis C. Sie gehören zu Gefahrengruppe IIB.","Z"],
+["b","Welche Beispiele gehören zu Risikogruppe 4?",["Pocken, Lassa, Ebola","Milzbrand, Pest","HIV, Hepatitis C","Tetanus, Masern"],"RG 4: schwere Krankheit, Verbreitung unter Umständen groß, Behandlung normalerweise nicht möglich.","Z"],
+["b","Milzbrand, Pest und SARS-CoV-2 gehören zu:",["Risikogruppe 3, Gefahrengruppe IIIB","Risikogruppe 2, Gefahrengruppe IIB","Risikogruppe 4, Gefahrengruppe IIIB","Risikogruppe 3**, Gefahrengruppe IIB"],"RG 3: schwere Krankheit, Verbreitung kann bestehen, Behandlung normalerweise möglich.","Z"],
+["b","Welche Risikogruppen fallen in Gefahrengruppe IIB?",["Risikogruppe 2 und 3**","Risikogruppe 1 und 2","Risikogruppe 3 und 4","Nur Risikogruppe 4"],"IB: RG 1. IIB: RG 2 und 3**. IIIB: RG 3 und 4. Achtung: RG 2 fehlt in deiner Zusammenfassung.","F"],
+["b","Tetanus und Masern sind Beispiele für:",["Risikogruppe 2","Risikogruppe 1","Risikogruppe 3","Risikogruppe 4"],"RG 2: Krankheit möglich, Verbreitung unwahrscheinlich, Behandlung möglich. Fehlt in der Zusammenfassung.","F"],
+["b","Welcher Atemschutz ist in Gefahrengruppe IIIB vorgeschrieben?",["Isoliergerät (PA)","Atemfilter ABEK2-P3","FFP2-Maske","Kein Atemschutz"],"In IIB ist ABEK2-P3 möglich, in IIIB Isoliergerät.","F"],
+["b","Womit werden Entstehungsbrände im B-Labor gelöscht?",["CO₂","Viel Wasser","Schaum mit hoher Verschäumung","Gar nicht, nur abwarten"],"Wasser sparsam einsetzen, damit keine Erreger mit dem Löschwasser verbreitet werden.","F"],
+["b","Welches Desinfektionsmittel gilt für Oberflächen bei unbekannten B-Stoffen?",["2 % Peressigsäure mit 0,2 % Tensid","70 % Ethanol","0,2 % Chlorkalk","Seifenlauge"],"Haut: 0,2 % Peressigsäure.","F"],
+["b","Wer nach einem IIIB-Einsatz ist unverzüglich einem Arzt vorzustellen?",["Alle Personen, die am Einsatz im IIIB-Bereich teilgenommen haben","Nur Verletzte","Nur der Einsatzleiter","Niemand, nur Dokumentation"],"Bei IIB nur bei besonderen Vorkommnissen. Alle Eingesetzten werden namentlich erfasst (FwDV 500).","F"],
+["r","Was misst Gray (Gy)?",["Die absorbierte Energie (1 J pro kg)","Die Zahl der Zerfälle pro Sekunde","Die biologische Wirkung","Die Reichweite der Strahlung"],"Merksatz: Gray misst die Energie. Sievert misst die Gefahr.","Z"],
+["r","Was misst Sievert (Sv)?",["Die biologische Wirkung bzw. Gefährlichkeit","Die absorbierte Energie","Die Aktivität einer Quelle","Die Halbwertszeit"],"Sv = Gy × Strahlungswichtungsfaktor.","Z"],
+["r","Was ist 1 Becquerel?",["1 radioaktiver Zerfall pro Sekunde","1 Joule pro Kilogramm","1 Sievert pro Stunde","1 Zerfall pro Minute"],"Bq misst die Aktivität, nicht die im Körper ankommende Energie.","F"],
+["r","Womit lässt sich Alpha-Strahlung abschirmen?",["Mit einem Blatt Papier","Nur mit Blei","Mit dicken Betonwänden","Gar nicht"],"Alpha: schwere Teilchenstrahlung, Reichweite in Luft nur wenige (max. ca. 12) cm.","Z"],
+["r","Wann ist Alpha-Strahlung besonders gefährlich?",["Bei Inkorporation","Bei Einwirkung von außen auf die Haut","Nur in großer Entfernung","Nie, sie ist harmlos"],"Von außen dringt sie nur in die äußere Hautschicht, aufgenommen schädigt sie das Gewebe besonders stark.","Z"],
+["r","Womit kann Beta-Strahlung abgeschirmt werden?",["1 cm Plexiglas oder 3 mm Aluminium","Ein Blatt Papier reicht immer","Nur dicke Bleiplatten","Gar nicht"],"Beta: leichte Teilchenstrahlung, in Luft einige Meter Reichweite.","Z"],
+["r","Woraus besteht Beta-Strahlung laut Zusammenfassung?",["Elektronen, Positronen, Neutrinos","Heliumkerne","Photonen","Neutronen"],"Alpha-Teilchen sind ca. 8.000-mal größer als Beta-Teilchen.","Z"],
+["r","Welche Strahlenart hat keine bestimmte Reichweite?",["Gamma-Strahlung","Alpha-Strahlung","Beta-Strahlung","Keine, alle haben feste Reichweiten"],"Gamma wird nur abgeschwächt; wirksam abschirmen mit Blei oder dickem Beton.","Z"],
+["r","Welches Beispiel nennt die Zusammenfassung für kritische Beta-Inkorporation?",["Radioaktives Iod-131","Polonium-210","Uran-238","Radon"],"Beta schädigt meist die Haut; aufgenommen richtet sie auf engem Raum große Schäden an.","Z"],
+["r","Welchen Strahlungswichtungsfaktor hat Alpha-Strahlung?",["20","1","5","0,12"],"Photonen und Beta: 1, Neutronen: ca. 5 bis 20, Alpha: 20.","F"],
+["r","Warum ist die biologische Wirkung von Gamma geringer als die von Alpha?",["Gamma gibt auf einer Strecke weniger Energie an das Gewebe ab","Gamma dringt nicht in den Körper ein","Gamma ist elektrisch geladen","Gamma hat keine Energie"],"Gamma ist neutral, dringt tief ein, gibt aber pro Strecke weniger Energie ab.","Z"],
+["a","Bis zu welcher Aktivität liegt Gefahrengruppe IA vor?",["Bis zum 10⁴-fachen der Freigrenze","Bis zum 10⁷-fachen der Freigrenze","Bis zum 104-fachen der Freigrenze","Bis zur Freigrenze"],"In der Zusammenfassung steht „104“, gemeint ist 10⁴. IIA bis 10⁷, IIIA darüber.","Z"],
+["a","Ab wann liegt Gefahrengruppe IIIA vor?",["Aktivität über dem 10⁷-fachen der Freigrenze oder Bereich nach Atomgesetz","Ab dem 10⁴-fachen der Freigrenze","Ab 1 mSv pro Jahr","Bei jeder offenen Quelle"],"In der Zusammenfassung steht hier fälschlich zweimal „IIA“, die dritte Stufe ist IIIA.","Z"],
+["a","Wovon hängt die Einstufung im A-Einsatz zusätzlich ab?",["Umschlossene/offene Quelle, flüchtige Nuklide/Belüftung, Brandlasten","Nur von der Wetterlage","Von der Zahl der Einsatzkräfte","Vom Alter der Quelle"],"Laut Zusammenfassung und Folie 143.","Z"],
+["a","Welcher Einsatzgrundsatz gilt nur für Röntgenanlagen?",["Abschalten der Anlage","Abstand halten","Aufenthaltsdauer begrenzen","Abschirmung nutzen"],"Oberster Grundsatz: jede unnötige Strahlenexposition vermeiden.","Z"],
+["a","Referenzwert für einen Einsatz zum Schutz von Sachgütern oder Umwelt?",["20 mSv je Einsatz und Kalenderjahr","100 mSv je Einsatz und Kalenderjahr","250 mSv je Einsatz und Leben","1 mSv pro Kalenderjahr"],"20 mSv Sachgüter/Umwelt, 100 mSv Menschenleben/Gesundheit, 250 mSv Lebensrettung/Katastrophe, 1 mSv Aus- und Fortbildung.","F"],
+["a","Referenzwert für Aus- und Fortbildung?",["1 mSv pro Kalenderjahr","20 mSv je Einsatz","6 mSv pro Jahr","0,1 mSv pro Übung"],"Steht nicht in der Zusammenfassung (Abschnitt leer), sondern auf Folie 151.","F"],
+["a","Bis zu welchem Wert kann die Einsatzleitung den Referenzwert ausnahmsweise erhöhen?",["500 mSv","250 mSv","1.000 mSv","100 mSv"],"Nur zur Rettung von Menschenleben, Vermeidung schwerer Strahlenschäden oder Katastrophenbekämpfung.","F"],
+["a","Was gilt, wenn im Einsatz mehr als 100 mSv möglich sind?",["Nur informierte Freiwillige, die zugestimmt haben","Der Einsatz ist verboten","Nur Einsatzkräfte über 50 Jahre","Es gilt nichts Besonderes"],"Folie 155.","F"],
+["a","Welcher Grenzwert gilt für Frauen im gebärfähigen Alter?",["Organdosis Gebärmutter 2 mSv pro Monat","20 mSv pro Jahr","Kein Einsatz im A-Bereich","0,1 mSv pro Einsatz"],"Gebärfähiges Alter nach Statistischem Bundesamt: 15 bis 49 Jahre.","F"],
+["a","Was gehört zur Mindestausrüstung bei Menschenrettung im A-Einsatz?",["PA, Form 1, amtliches Dosimeter, Dosiswarngerät","Nur Form 3","Atemfilter und Warnweste","Nur ein Dosiswarngerät"],"Beim Transportunfall genügen Isoliergerät und Form 1.","F"],
+["m","Welche Schritte gehören zur GAMS-Regel? (Mehrere richtig)",["Gefahr erkennen","Menschenrettung durchführen","Spezialkräfte alarmieren","Messen und dokumentieren","Gerät aufbauen"],"GAMS: Gefahr erkennen, Absperren, Menschenrettung, Spezialkräfte alarmieren.","Z",3],
+["m","Welche Begriffe gehören zu den 5 A?",["Angstreaktion","Ausbreitung","Atomare Gefahren","Alarmierung","Abschirmung"],"5 A: Angstreaktion, Ausbreitung, Atemgifte, Atomare Gefahren, Absturz.","F",3],
+["m","Welche Anzüge zählen zur Schutzkleidung Form 2?",["Infektionsschutzanzug","Kontaminationsschutzanzug","Flüssigkeitsschutzanzug","Gasdichter CSA Typ 1a-ET"],"Der gasdichte CSA ist Form 3.","F",3],
+["g","Welche Aussagen gelten für Gefahrengruppe II?",["Nur mit Sonderausrüstung","Unter besonderer Überwachung","Mit Dekontamination/Desinfektion","Sachkundige Person zwingend anwesend"],"Die sachkundige Person ist erst das Merkmal von Gefahrengruppe III.","Z",3],
+["k","Welche Aussagen zur Gefahrnummer stimmen?",["Sie hat mindestens 2 Ziffern","Die Hauptgefahr steht zuerst","Eine 0 bedeutet: keine zusätzliche Gefahr","Eine verdoppelte Ziffer halbiert die Gefahr"],"Verdopplung bedeutet Zunahme der Gefahr.","F",3],
+["s","Welche Stoffe sind chemische Kampfstoffe?",["Sarin","VX","Senfgas","Benzin","Lösungsmittel"],"Benzin und Lösungsmittel sind Gefahrstoffe nach Gefahrstoffverordnung.","Z",3],
+["b","Welche Erreger gehören zu Risikogruppe 3** (Gefahrengruppe IIB)?",["HIV","Hepatitis C","Ebola","Pest"],"Ebola: RG 4. Pest: RG 3.","Z",2],
+["b","Welche Personen gelten bei B-Gefahren als sachkundig?",["Beauftragter für biologische Sicherheit","Laborleiter","Betriebs- oder Projektleiter","Pressesprecher der Feuerwehr"],"Laut Zusammenfassung und Folie 99.","Z",3],
+["r","Welche Aussagen zur Gamma-Strahlung stimmen?",["Sie ist elektromagnetische Wellenstrahlung (Photonen)","Sie hat keine bestimmte Reichweite","Blei oder dicker Beton schirmen wirksam ab","Ein Blatt Papier schirmt sie ab"],"Papier reicht nur bei Alpha.","Z",3],
+["r","Welche Aussagen zu Alpha-Strahlung stimmen?",["Schwere Teilchenstrahlung","Reichweite in Luft nur wenige Zentimeter","Bei Inkorporation besonders schädlich","Strahlungswichtungsfaktor 1"],"w_R von Alpha ist 20.","Z",3],
+["a","Welche Grundsätze gelten im A-Einsatz?",["Abstand halten","Aufenthaltsdauer begrenzen","Abschirmung nutzen","Anlage immer selbst zerlegen"],"Dazu: Abschalten (nur Röntgenanlage) und jede unnötige Exposition vermeiden.","Z",3],
+["a","Welche Referenzwerte gelten je Einsatz und Kalenderjahr?",["20 mSv (Sachgüter, Umwelt)","100 mSv (Menschenleben, Gesundheit)","250 mSv (Lebensrettung)","1 mSv (Ausbildung)"],"250 mSv gilt je Einsatz und Leben, 1 mSv pro Kalenderjahr für Ausbildung.","F",2],
+["c","1 m: 400 µSv/h. Welche Werte stimmen?",["2 m: 100 µSv/h","4 m: 25 µSv/h","2 m: 200 µSv/h","10 m: 40 µSv/h"],"Abstandsquadratgesetz: I ~ 1/r².","F",2],
+["m","Wie ist das „A“ der GAMS-Regel in deiner Zusammenfassung ausgeschrieben?",["Absperren, Abschirmen","Alarmieren, Anfahren","Atemschutz anlegen","Abwarten, Aufklären"],"Auf der Folie steht „Absperren, Absichern“, gemeint ist dasselbe Schutzziel.","Z"],
+["m","Was bewirken die HEIKAT-Empfehlungen laut Fazit?",["Klare Strukturen","Höhere Interoperabilität","Bessere Einsatzbereitschaft im Bevölkerungsschutz","Sie ersetzen die Feuerwehrgesetze der Länder"],"Fazit: bundeseinheitliche Grundlage für den Katastrophenschutz in Deutschland.","Z",3],
+["s","Welche Risiken haben Gefahrstoffe laut Definition?",["Physikalisch-chemische","Gesundheitsschädliche","Umweltgefährliche","Ausschließlich radioaktive"],"Gefahrstoffe sind Stoffe oder Gemische mit gefährlichen Eigenschaften, geregelt durch die Gefahrstoffverordnung.","Z",3],
+["s","Was ist das Ziel chemischer Kampfstoffe?",["Menschen töten","Menschen verletzen","Menschen kampfunfähig machen","Gebäude zum Einsturz bringen"],"Kampfstoffe dienen Kriegsführung oder Terrorzwecken.","Z",3],
+["b","Wie entstehen Infektionskrankheiten laut Zusammenfassung?",["Mikroorganismen dringen in den Körper ein und breiten sich dort aus","Durch Strahlung, die Zellen verändert","Nur durch giftige Chemikalien","Nur durch Kontakt mit Tieren"],"Erreger: Viren, Bakterien, Parasiten, Pilze und sonstige.","Z"],
+["b","Was kennzeichnet Risikogruppe 1?",["Krankheit beim Menschen ist unwahrscheinlich","Schwere Krankheit, Behandlung nicht möglich","Verbreitung in der Bevölkerung wahrscheinlich","Infektion nur über den Luftweg"],"Beispiele: Bierhefe, Impfstämme.","Z"],
+["b","Was unterscheidet Risikogruppe 4 von Risikogruppe 3?",["Wirksame Vorbeugung oder Behandlung ist normalerweise nicht möglich","Die Krankheit ist leichter","Eine Verbreitung ist ausgeschlossen","Sie betrifft nur Tiere"],"RG 3: Behandlung normalerweise möglich, Verbreitung kann bestehen. RG 4: Verbreitung unter Umständen groß, Behandlung normalerweise nicht möglich.","Z"],
+["b","Welche Aussagen gelten für Risikogruppe 3?",["Schwere Krankheit beim Menschen","Verbreitung in der Bevölkerung kann bestehen","Vorbeugung oder Behandlung normalerweise möglich","Infektion über den Luftweg normalerweise ausgeschlossen"],"Der Luftweg-Ausschluss ist das Merkmal von Risikogruppe 3**.","Z",3],
+["k","Welche Gefahrgutklasse steht für ansteckungsgefährliche Stoffe?",["Klasse 6.2","Klasse 6.1","Klasse 7","Klasse 9"],"6.1 giftig, 7 radioaktiv, 9 verschiedene gefährliche Stoffe.","Z"],
+["k","Welche UN-Nummer bedeutet „ansteckungsgefährlicher Stoff, gefährlich für Menschen“?",["2814","2900","3291","3373"],"2900 Tiere, 3291 klinischer Abfall, 3373 biologischer Stoff.","Z"],
+["r","Wie weit reicht Alpha-Strahlung in Luft?",["Einige (max. ca. 12) Zentimeter","Einige Meter","Mehrere hundert Meter","Unbegrenzt"],"Alpha-Teilchen stoßen sehr wahrscheinlich mit Materie zusammen und werden stark abgebremst.","Z"],
+["r","Wie groß sind Alpha-Teilchen im Vergleich zu Beta-Teilchen?",["Ca. 8.000-mal größer","Gleich groß","Ca. 8.000-mal kleiner","Ca. doppelt so groß"],"Daher die sehr geringe Reichweite.","Z"],
+["r","Welche biologischen Wirkungen hat Beta-Strahlung laut Zusammenfassung?",["Starke Hautverbrennungen","Spätfolgen wie Hautkrebs","Linsentrübung, wenn die Augen betroffen sind","Keinerlei Wirkung bei Inkorporation"],"Kritisch ist gerade die Inkorporation, z. B. radioaktives Iod-131.","Z",3],
+["r","Wie weit reicht Beta-Strahlung in Luft?",["Einige Meter","Wenige Millimeter","Mehrere Kilometer","Gar nicht"],"Höher als Alpha gleicher Energie, viel geringer als Gamma.","Z"],
+["r","Wovon hängt die Abschwächung von Gamma-Strahlung stark ab?",["Von der anfänglichen Energie","Von der Farbe des Materials","Von der Luftfeuchtigkeit","Von der Tageszeit"],"Gamma hat keine bestimmte Reichweite, nur Abschwächung.","Z"],
+["r","Wann ist Gamma-Strahlung schädlich?",["Sowohl bei Einwirkung von außen als auch bei Inkorporation","Nur bei Inkorporation","Nur bei Einwirkung von außen","Gar nicht, sie ist ungeladen"],"Elektrisch neutral, hohe Energie, hohe Eindringtiefe ins Gewebe.","Z"],
+["r","Warum dringt Gamma-Strahlung tief ins Gewebe ein?",["Sie ist elektrisch neutral","Sie besitzt hohe Energie","Sie besteht aus schweren Heliumkernen","Sie wird von Papier verstärkt"],"Sie gibt aber pro Strecke weniger Energie ab als Alpha.","Z",2],
+["a","Was ist der oberste Einsatzgrundsatz im A-Einsatz?",["Jede unnötige Strahlenexposition ist zu vermeiden","Immer zuerst messen, dann retten","Nur mit Form 3 vorgehen","Die Quelle sofort bergen"],"Dann: Abstand, Aufenthaltsdauer, Abschirmung, Abschalten (Röntgenanlage).","Z"],
+["a","Eine Quelle hat das 10⁶-fache der Freigrenze. Welche Gefahrengruppe?",["IIA","IA","IIIA","Keine"],"IA bis 10⁴, IIA bis 10⁷, IIIA darüber.","Z"],
+["c","Eine Quelle zeigt 3.000 Zerfälle pro Minute. Aktivität?",["50 Bq","3.000 Bq","180.000 Bq","0,5 Bq"],"3.000 / 60 s = 50 Zerfälle pro Sekunde.","F"],
+["c","0,5 Gy Alpha-Strahlung entsprechen welcher Äquivalentdosis?",["10 Sv","0,5 Sv","20 Sv","0,025 Sv"],"0,5 Gy × 20 = 10 Sv.","F"],
+["c","1 mGy Alpha + 3 mGy Gamma ergeben:",["23 mSv","4 mSv","80 mSv","21 mSv"],"1 × 20 + 3 × 1 = 23 mSv.","F"],
+["c","In 1 m Abstand: 400 µSv/h. Wie hoch in 2 m?",["100 µSv/h","200 µSv/h","50 µSv/h","25 µSv/h"],"Abstandsquadratgesetz: doppelter Abstand = ein Viertel.","F"],
+["c","In 1 m Abstand: 400 µSv/h. Wie hoch in 10 m?",["4 µSv/h","40 µSv/h","0,4 µSv/h","10 µSv/h"],"400 / 10² = 4.","F"],
+["c","Wie viel Prozent bleiben nach 3 Halbwertschichten?",["12,5 %","25 %","33 %","6,25 %"],"100 → 50 → 25 → 12,5 %.","F"],
+["c","Dosisleistung 2 mSv/h, Einsatz zum Schutz von Sachgütern. Maximale Aufenthaltszeit?",["10 Stunden","50 Stunden","2 Stunden","1 Stunde"],"Referenzwert 20 mSv / 2 mSv/h = 10 h.","F"],
+["c","1 m: 10 mSv/h. Trupp arbeitet in 2 m hinter 2 Halbwertsdicken. Dosisleistung?",["0,625 mSv/h","2,5 mSv/h","1,25 mSv/h","5 mSv/h"],"Abstand: 10/4 = 2,5. Abschirmung: 2,5/4 = 0,625 mSv/h.","F"],
+["c","Eine Banane ergibt ca. 0,1 µSv. Wie viele Bananen entsprechen 1 mSv (Ausbildungs-Referenzwert)?",["10.000","1.000","100","100.000"],"1 mSv = 1.000 µSv; 1.000 / 0,1 = 10.000.","F"]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hid=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))|0;return "q"+(h>>>0).toString(36)};
+Q.forEach(q=>q.id=hid(q[1]));
+/* Lernstand: je Frage Box (Leitner 0-5), richtig, falsch, zuletzt, fällig */
+const LK="cbrnquiz-stand-v1",H=3600e3,IV=[0,10*60e3,24*H,72*H,168*H,336*H];
+let S={};try{S=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
+let db=null,uid=null,where="Nur in diesem Browser gespeichert";
+const keepLocal=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+async function connect(){
+ try{
+  const d=await claude.use("db"),u=await claude.use("user");if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  const tm=new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000));
+  const snap=await Promise.race([d.collection("data/users/"+id).get(),tm]);
+  for(const doc of snap.docs){const v=doc.data();const k=v.q||doc.id;if(!k)continue;if(!S[k]||(v.l||0)>(S[k].l||0))S[k]={b:v.b|0,r:v.r|0,w:v.w|0,l:v.l||0,d:v.d||0}}
+  db=d;uid=id;where="In deinem Konto gespeichert, auf allen Geräten";keepLocal();
+  /* lokal neuere Einträge nachtragen */
+  for(const [k,v] of Object.entries(S)){const remote=snap.docs.find(x=>(x.data().q||x.id)===k);if(!remote||(remote.data().l||0)<v.l)put(k)}
+  panel();
+ }catch(e){where="Konto-Speicher nicht erreichbar, nur in diesem Browser gespeichert";panel()}
+}
+let queue=Promise.resolve();
+function put(k){if(!db)return;const v=S[k];queue=queue.then(()=>db.collection("data/users/"+uid).doc(k).set({q:k,...v})).catch(()=>{})}
+function record(q,right){
+ const now=Date.now(),v=S[q.id]||{b:0,r:0,w:0,l:0,d:0};
+ if(right){v.r++;v.b=Math.min(5,v.b+1)}else{v.w++;v.b=0}
+ v.l=now;v.d=now+IV[v.b];S[q.id]=v;keepLocal();put(q.id);
+}
+const isNew=q=>!S[q.id];
+const weak=q=>S[q.id]&&S[q.id].b<=1&&S[q.id].w>0;
+const solid=q=>S[q.id]&&S[q.id].b>=3;
+const due=q=>S[q.id]&&S[q.id].d<=Date.now()&&S[q.id].b<5;
+const on=new Set(Object.keys(T));let src="Z";
+const inP=q=>on.has(q[0])&&(src==="all"||q[4]==="Z");
+let size=50,mode="rev",deck=[],i=0,ok=0,done=0,stats={},cur=null,confirmReset=false;
+const $=id=>document.getElementById(id);
+const MODES={rev:"Wiedervorlage",mix:"Gemischt",neu:"Nur neue",weak:"Nur schwache"};
+function chips(){$("chips").innerHTML=Object.entries(T).map(([k,v])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${on.has(k)}">${v}</button>`).join("")}
+function sizes(){$("sizes").innerHTML=[20,50,0].map(v=>`<button class="chip sz" type="button" data-s="${v}" aria-pressed="${size===v}">${v?v:"Alle"}</button>`).join("")}
+function panel(){
+ const P=Q.filter(inP);const c={neu:P.filter(isNew).length,weak:P.filter(weak).length,due:P.filter(due).length,solid:P.filter(solid).length};
+ $("stand").innerHTML=`<div class="kp"><b>${c.neu}</b><span>neu</span></div><div class="kp"><b>${c.weak}</b><span>schwach</span></div><div class="kp"><b>${c.due}</b><span>fällig</span></div><div class="kp"><b>${c.solid}</b><span>sitzt</span></div>`;
+ $("modes").innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="chip md" type="button" data-m="${k}" aria-pressed="${mode===k}">${v}</button>`).join("");
+ $("where").textContent=where;
+ $("sum").textContent=(src==="Z"?"Zusammenfassung":"Großes Skript")+" · "+MODES[mode];
+ $("reset").textContent=confirmReset?"Wirklich alles löschen?":"Lernstand zurücksetzen";
+ $("srcs").innerHTML=[["Z","Zusammenfassung"],["all","Großes Skript"]].map(([k,v])=>`<button class="chip sr" type="button" data-r="${k}" aria-pressed="${src===k}">${v} (${Q.filter(q=>on.has(q[0])&&(k==="all"||q[4]==="Z")).length})</button>`).join("");
+ $("topics").innerHTML=Object.entries(T).filter(([k])=>Q.some(q=>q[0]===k&&inP(q))).map(([k,v])=>{const p=Q.filter(q=>q[0]===k&&inP(q)),s=p.filter(solid).length;return `<div><span>${v}</span><span class="m"><i style="width:${s/p.length*100}%"></i></span><span>${s} / ${p.length}</span></div>`}).join("");
+}
+function start(){
+ const P=Q.filter(inP);let d;
+ if(mode==="rev"){
+  const a=P.filter(due).sort((x,y)=>S[x.id].b-S[y.id].b||S[y.id].w-S[x.id].w);
+  d=[...a,...shuf(P.filter(isNew))];
+ }else if(mode==="neu")d=shuf(P.filter(isNew));
+ else if(mode==="weak")d=shuf(P.filter(weak));
+ else d=shuf(P);
+ deck=size?d.slice(0,size):d;i=0;ok=0;done=0;stats={};panel();plate();show();
+}
+function plate(){$("pOk").textContent=ok;$("pAll").firstChild.textContent=done;$("pg").style.width=deck.length?(done/deck.length*100)+"%":"0";const cn=$("cnt");if(cn)cn.textContent=deck.length?`Frage ${Math.min(i+1,deck.length)} von ${deck.length}`:""}
+function show(){
+ const st=$("stage");
+ if(!deck.length){st.classList.add("stage-p");st.innerHTML=`<p class="q">${!on.size?"Bitte mindestens ein Thema wählen.":mode==="rev"?"Gerade ist nichts fällig und alle Fragen sind schon gesehen. Stark! Wähle „Gemischt“ oder komm später wieder.":mode==="weak"?"Keine schwachen Fragen in diesen Themen. Gut so!":"Keine neuen Fragen mehr in diesen Themen."}</p>`;return}
+ if(i>=deck.length)return result();
+ const q=deck[i];const need=q[5]||1;const opts=shuf(q[2].map((t,k)=>({t,r:k<need})));cur={q,opts,need,sel:new Set()};
+ const v=S[q.id];const info=v?`Bisher ${v.r}× richtig, ${v.w}× falsch`:"Neue Frage";
+ st.classList.remove("stage-p");st.innerHTML=`<span id="cnt"></span><span class="tag">${esc(T[q[0]])} · ${info}</span><p class="q">${esc(q[1].replace(/ \(Mehrere richtig\)/,""))}</p><p class="need">${need===1?"1 Antwort richtig":need+" Antworten richtig"}</p><div class="opts${need>1?" multi":""}">${opts.map((o,k)=>`<button class="opt" type="button" data-i="${k}"><b>${"ABCDE"[k]}</b><span>${esc(o.t)}</span></button>`).join("")}</div><div id="ex"></div><div class="row"><span class="hint">Tasten 1–5 oder A–E, Enter prüft</span><span><button class="btn" id="check" type="button" disabled>${need===1?"Antwort wählen":need+" Antworten wählen"}</button><button class="btn" id="next" type="button" hidden>Weiter</button></span></div>`;
+ plate();st.querySelector(".opt").focus({preventScroll:true});
+}
+function pick(k){
+ if(!cur||cur.ans!==undefined||k>=cur.opts.length)return;const s=cur.sel;
+ if(s.has(k))s.delete(k);else{if(cur.need===1)s.clear();s.add(k)}
+ document.querySelectorAll(".opt").forEach((b,j)=>b.setAttribute("aria-pressed",s.has(j)));
+ const c=$("check");c.disabled=s.size!==cur.need;c.textContent=s.size<cur.need?`Noch ${cur.need-s.size} wählen`:s.size>cur.need?`${s.size-cur.need} zu viel gewählt`:"Antwort prüfen";
+}
+function check(){
+ if(!cur||cur.ans!==undefined||cur.sel.size!==cur.need)return;const {q,opts,sel}=cur;cur.ans=1;
+ const right=opts.every((o,j)=>o.r===sel.has(j));
+ const t=q[0];stats[t]=stats[t]||[0,0];stats[t][1]++;done++;if(right){ok++;stats[t][0]++}
+ record(q,right);
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(opts[j].r)b.classList.add("ok");else if(sel.has(j))b.classList.add("bad")});
+ const b=S[q.id].b,nxt=["gleich nochmal","in 10 Minuten","morgen","in 3 Tagen","in einer Woche","in zwei Wochen"][b];
+ $("ex").innerHTML=`<div class="exp"><p><strong>${right?"Richtig.":"Leider falsch."}</strong> ${esc(q[3])}</p><p class="src">Quelle: ${q[4]==="Z"?"Zusammenfassung":"Folien (nicht in der Zusammenfassung)"} · Wiedervorlage ${nxt}</p></div>`;
+ $("check").hidden=true;const nx=$("next");nx.hidden=false;nx.textContent=i+1<deck.length?"Weiter":"Auswertung";nx.focus({preventScroll:true});plate();panel();
+}
+function result(){
+ $("stage").classList.add("stage-p");
+ const pct=done?Math.round(ok/done*100):0;const P=Q.filter(inP),w=P.filter(weak).length;
+ $("stage").innerHTML=`<p class="tag">Auswertung</p><p class="big">${pct} %</p><p>${ok} von ${done} richtig.</p><div class="res">${Object.entries(stats).map(([k,[a,b]])=>`<div><span>${esc(T[k])}</span><span class="m"><i style="width:${a/b*100}%"></i></span><span>${a} / ${b}</span></div>`).join("")}</div><div class="row"><button class="btn" id="again" type="button">Nächste Runde</button>${w?`<button class="btn ghost" id="drill" type="button">Schwache üben (${w})</button>`:""}</div>`;
+ $("pg").style.width="100%";
+}
+document.addEventListener("click",e=>{
+ const z=e.target.closest(".sz");if(z){size=+z.dataset.s;sizes();start();return}
+ const sr=e.target.closest(".sr");if(sr){src=sr.dataset.r;start();return}
+ const md=e.target.closest(".md");if(md){mode=md.dataset.m;start();return}
+ const c=e.target.closest(".chip");if(c){const k=c.dataset.k;on.has(k)?on.delete(k):on.add(k);chips();start();return}
+ const o=e.target.closest(".opt");if(o){pick(+o.dataset.i);return}
+ const id=e.target.closest("button")?.id;
+ if(id!=="reset"&&confirmReset){confirmReset=false;panel()}
+ if(id==="check"){check()}
+ else if(id==="next"){i++;cur=null;plate();show();const r=$("stage").getBoundingClientRect();if(r.top<60)window.scrollBy({top:r.top-70,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+ else if(id==="restart"||id==="again"){start()}
+ else if(id==="drill"){mode="weak";start()}
+ else if(id==="reset"){if(!confirmReset){confirmReset=true;panel()}else{const ks=Object.keys(S);S={};keepLocal();if(db)for(const k of ks)queue=queue.then(()=>db.collection("data/users/"+uid).doc(k).delete()).catch(()=>{});confirmReset=false;start()}}
+});
+document.addEventListener("keydown",e=>{
+ if(e.target.closest&&e.target.closest(".chip"))return;
+ const m={"1":0,"2":1,"3":2,"4":3,"5":4,a:0,b:1,c:2,d:3,e:4}[e.key.toLowerCase()];
+ if(m!==undefined&&cur&&cur.ans===undefined){pick(m);e.preventDefault()}
+ else if(e.key==="Enter"&&cur&&cur.ans===undefined&&cur.sel.size===cur.need){check();e.preventDefault()}
+ else if(e.key==="Enter"&&cur&&cur.ans!==undefined&&document.activeElement?.id!=="next"){$("next").click();e.preventDefault()}
+});
+chips();sizes();start();
+if(window.claude&&claude.use)connect();
+}
+</script>
+</body>
+</html>
